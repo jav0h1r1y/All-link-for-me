@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saytlar Ro'yxati</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+        }
+
+        .add-btn-container {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .add-site-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .add-site-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(245, 87, 108, 0.6);
+        }
+
+        /* Modal Oyna */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.4s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.8em;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2em;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .form-container input[type="text"],
+        .form-container select,
+        .form-container textarea {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .form-container input:focus,
+        .form-container select:focus,
+        .form-container textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-container button[type="submit"] {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .form-container button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Kartalar Grid */
+        #site-list {
+            display: grid;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            padding: 0 20px;
+        }
+
+        .site-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .site-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .site-card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.5em;
+        }
+
+        .site-card a {
+            color: #28a745;
+            text-decoration: none;
+            word-break: break-all;
+            margin-bottom: 15px;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: inline-block;
+            position: relative;
+            z-index: 10;
+        }
+
+        .site-card a:hover {
+            color: #1e7e34;
+            text-decoration: underline;
+        }
+
+        .site-card p {
+            margin: 0 0 15px 0;
+            flex-grow: 1;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .site-card .status {
+            font-weight: 600;
+            padding: 8px 15px;
+            border-radius: 20px;
+            align-self: flex-start;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .status.created {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+        }
+
+        .status.needed {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+        }
+
+        .site-card[data-status="created"] {
+            border-left-color: #28a745;
+        }
+        
+        .site-card[data-status="needed"] {
+            border-left-color: #ffc107;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .actions button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+        
+        .actions button:hover {
+            transform: translateY(-2px);
+        }
+
+        .actions .edit-btn {
+            background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+            color: #333;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+
+        .actions .edit-btn:hover {
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.5);
+        }
+
+        .actions .delete-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .actions .delete-btn:hover {
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.5);
+        }
+
+        .empty-state {
+            text-align: center;
+            grid-column: 1 / -1;
+            color: white;
+            font-size: 1.2em;
+            padding: 60px 20px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+            }
+
+            #site-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌐 Saytlar Menejeri</h1>
+
+    <div class="add-btn-container">
+        <button class="add-site-btn" onclick="openModal()">✨ Yangi Sayt Qo'shish</button>
+    </div>
+
+    <!-- Modal Oyna -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Yangi Sayt Qo'shish</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="form-container">
+                <form id="site-form">
+                    <input type="hidden" id="site-id" value="">
+                    <input type="text" id="site-name" placeholder="📝 Nom (masalan: Portfolio)" required>
+                    <input type="text" id="site-link" placeholder="🔗 Havola (masalan: https://mysite.com)" required>
+                    <textarea id="site-desc" placeholder="💬 Tavsif (Loyiha haqida qisqa ma'lumot)" rows="4"></textarea>
+                    <select id="site-status" required>
+                        <option value="needed">⏳ Kerakli (rejadagi)</option>
+                        <option value="created">✅ Yaratilgan (tugallangan)</option>
+                    </select>
+                    <button type="submit" id="submit-btn">Saqlash</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="site-list"></div>
+
+    <script>
+        const modal = document.getElementById('modal');
+        const form = document.getElementById('site-form');
+        const siteListContainer = document.getElementById('site-list');
+        const siteIdInput = document.getElementById('site-id');
+        const modalTitle = document.getElementById('modal-title');
+
+        // Modal ochish
+        function openModal(isEdit = false) {
+            modal.classList.add('show');
+            if (!isEdit) {
+                form.reset();
+                siteIdInput.value = '';
+                modalTitle.textContent = 'Yangi Sayt Qo\'shish';
+            }
+        }
+
+        // Modal yopish
+        function closeModal() {
+            modal.classList.remove('show');
+        }
+
+        // Modal tashqarisiga bosilganda yopish
+        window.onclick = function(event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Ma'lumotlarni olish
+        function getSites() {
+            const sites = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('site_')) {
+                    sites.push(JSON.parse(localStorage.getItem(key)));
+                }
+            }
+            return sites;
+        }
+
+        // Saqlash
+        function saveSite(site) {
+            localStorage.setItem(`site_${site.id}`, JSON.stringify(site));
+        }
+
+        // Kartalarni chizish
+        function renderSites() {
+            const sites = getSites();
+            siteListContainer.innerHTML = '';
+
+            if (sites.length === 0) {
+                siteListContainer.innerHTML = '<div class="empty-state">📭 Hozircha saytlar mavjud emas.<br>Yangisini qo\'shing!</div>';
+                return;
+            }
+
+            sites.forEach(site => {
+                const statusText = site.status === 'created' ? '✅ Yaratilgan' : '⏳ Kerakli';
+                const statusClass = site.status === 'created' ? 'created' : 'needed';
+
+                const card = document.createElement('div');
+                card.className = 'site-card';
+                card.setAttribute('data-status', site.status);
+
+                card.innerHTML = `
+                    <h3>${site.name}</h3>
+                    <a href="${site.link}" target="_blank" onclick="event.stopPropagation();">${site.link}</a>
+                    <p>${site.desc || 'Tavsif yo\'q'}</p>
+                    <span class="status ${statusClass}">${statusText}</span>
+                    <div class="actions">
+                        <button class="edit-btn" onclick="event.stopPropagation(); editSite(${site.id})">✏️ Tahrirlash</button>
+                        <button class="delete-btn" onclick="event.stopPropagation(); deleteSite(${site.id})">🗑️ O'chirish</button>
+                    </div>
+                `;
+                siteListContainer.appendChild(card);
+            });
+        }
+
+        // Forma yuborish
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('site-name').value;
+            const link = document.getElementById('site-link').value;
+            const desc = document.getElementById('site-desc').value;
+            const status = document.getElementById('site-status').value;
+            const id = siteIdInput.value || Date.now();
+
+            const site = { id: parseInt(id), name, link, desc, status };
+            saveSite(site);
+            
+            renderSites();
+            closeModal();
+            form.reset();
+        });
+
+        // Tahrirlash
+        window.editSite = function(id) {
+            const site = JSON.parse(localStorage.getItem(`site_${id}`));
+            
+            if (site) {
+                document.getElementById('site-name').value = site.name;
+                document.getElementById('site-link').value = site.link;
+                document.getElementById('site-desc').value = site.desc;
+                document.getElementById('site-status').value = site.status;
+                siteIdInput.value = site.id;
+                modalTitle.textContent = 'Saytni Tahrirlash';
+                openModal(true);
+            }
+        };
+
+        // O'chirish
+        window.deleteSite = function(id) {
+            if (confirm("Haqiqatan ham ushbu saytni o'chirmoqchimisiz?")) {
+                localStorage.removeItem(`site_${id}`);
+                renderSites();
+            }
+        };
+
+        // Sahifa yuklanganda
+        document.addEventListener('DOMContentLoaded', renderSites);
+    </script>
+
+</body>
+</html>
